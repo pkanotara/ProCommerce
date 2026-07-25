@@ -1,192 +1,241 @@
-# BuyNow — Role-Based E-Commerce Platform
+# ProCommerce — Full-Stack Role-Based E-Commerce Platform
 
-Full-stack MERN e-commerce application with three roles (**Admin**, **Salesperson**, **User**),
-Cloudinary image uploads, and Razorpay checkout with server-side HMAC-SHA256 signature verification.
+A production-ready, full-stack MERN (MongoDB, Express, React, Node.js) e-commerce application featuring Role-Based Access Control (**Admin**, **Salesperson**, **User**), Cloudinary image uploads, Razorpay payment gateway integration with server-side HMAC-SHA256 signature verification, and dynamic analytics dashboards.
 
-**Backend enforcement of permissions is the primary design principle** — every protected endpoint
-verifies `req.user.role` and, where relevant, resource ownership server-side. Frontend role checks
-are UX conveniences only; the API rejects unauthorized requests with `403 Forbidden`.
+---
 
-## Stack
+## 🔑 Key Features
+
+- **Role-Based Access Control (RBAC)**:
+  - **Admin**: Complete system overview, manage products, view/edit user roles, monitor overall platform sales and analytics.
+  - **Salesperson**: Dedicated seller portal to add/manage own products, upload product images, and track sales performance for their products.
+  - **User**: Interactive shopping experience, catalog filtering, wishlist, cart management, address book, checkout, and order history.
+- **Server-Enforced Authorization**: Every restricted endpoint is strictly verified server-side via Express middleware (`auth`, `roleGuard`, `checkProductOwnership`). UI controls are added for convenience, but all security guarantees are backend-enforced.
+- **Cloudinary Image Uploads**: Product images are handled via Multer memory storage and uploaded straight to Cloudinary using streams—no local file storage required.
+- **Razorpay Checkout**: Seamless payment flow with server-side order generation and cryptographic HMAC-SHA256 signature verification before order completion and inventory auto-decrementing.
+- **Interactive Dashboards & Analytics**: Visual charts powered by Recharts (sales trends, revenue breakdowns, top performing products, and status tracking).
+
+---
+
+## 🛠️ Technology Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React (Vite) + Tailwind CSS + Axios + React Router + Context API |
-| Backend | Node.js + Express + Mongoose (MongoDB) |
-| Auth | JWT (7-day expiry) + bcryptjs (10 salt rounds), RBAC via Express middleware |
-| Media | Cloudinary (Multer memory storage → upload_stream, no local disk writes) |
-| Payments | Razorpay (test mode) with HMAC-SHA256 signature verification |
-| Deployment | Render (backend) + Vercel (frontend) |
+| **Frontend** | React 18 (Vite), Tailwind CSS, Axios, React Router v6, Context API, Recharts |
+| **Backend** | Node.js, Express.js, Mongoose (MongoDB) |
+| **Authentication** | JSON Web Tokens (JWT, 7-day expiry), Bcrypt password hashing (10 salt rounds) |
+| **Media Storage** | Cloudinary (via Multer memory storage stream) |
+| **Payment Gateway** | Razorpay API (Test Mode) + HMAC-SHA256 Signature Verification |
 
-## Folder Structure
+---
+
+## 📁 Directory Structure
 
 ```
 ecommerce/
 ├── README.md
-├── server/
+├── .env.example
+├── backend/
 │   ├── src/
-│   │   ├── config/         db.js, cloudinary.js, razorpay.js
-│   │   ├── models/         User, Product, Cart, Wishlist, Order
-│   │   ├── middleware/     auth.js, roleGuard.js, upload.js, errorHandler.js
-│   │   ├── controllers/   auth, product, cart, wishlist, payment, order, admin
-│   │   ├── routes/        auth, product, cart, wishlist, payment, order, admin
-│   │   ├── utils/         generateToken.js, seed.js
-│   │   └── server.js
+│   │   ├── config/         # DB, Cloudinary, and Razorpay configuration
+│   │   ├── controllers/    # Request handlers (auth, product, cart, wishlist, payment, order, admin)
+│   │   ├── middleware/     # Auth, role guard, file upload, and error handling middleware
+│   │   ├── models/         # Mongoose Schemas (User, Product, Cart, Wishlist, Order)
+│   │   ├── routes/         # Express API routes
+│   │   ├── utils/          # Token generation, data seed scripts
+│   │   └── server.js       # Express server entry point
 │   ├── .env.example
 │   └── package.json
-└── client/
+└── frontend/
     ├── src/
-    │   ├── api/            axios.js (axios instance with JWT interceptor)
-    │   ├── context/        AuthContext.jsx, CartContext.jsx
-    │   ├── components/     Navbar, ProductCard, ProtectedRoute
-    │   ├── pages/          Products, Login, Register, Cart, Wishlist, Orders,
-    │   │                   ManageProducts, SalesDashboard, AdminDashboard
-    │   ├── App.jsx
-    │   ├── main.jsx
-    │   └── index.css
+    │   ├── api/            # Axios instance with JWT request/response interceptors
+    │   ├── components/     # UI components (Navbar, Footer, ProductCard, Modals, Timeline, etc.)
+    │   │   └── dashboard/  # Dashboard widgets (StatCard, Charts, StatusPill, DataTable)
+    │   ├── context/        # React Context (AuthContext, CartContext)
+    │   ├── pages/          # Application views (Home, Products, Login, Register, Cart, Orders, Dashboards)
+    │   ├── App.jsx         # Routes & ProtectedRoute setup
+    │   ├── main.jsx        # Application root renderer
+    │   └── index.css       # Tailwind CSS & custom styles
     ├── .env.example
+    ├── index.html
+    ├── vite.config.js
     └── package.json
 ```
 
-## Local Setup
+---
 
-### 1. Backend
+## ⚡ Quick Start & How to Run
 
-```bash
-cd server
-cp .env.example .env   # fill in real values (see below)
-npm install
-npm run dev             # http://localhost:5000
-```
+### Prerequisites
 
-### 2. Seed Test Accounts
+Ensure you have the following installed on your environment:
+- **Node.js** (v18.x or higher)
+- **npm** (v9.x or higher)
+- **MongoDB** (Local instance or MongoDB Atlas connection URI)
 
-```bash
-cd server
-node src/utils/seed.js
-```
+---
 
-### 3. Frontend
+### Step 1: Clone & Workspace Setup
 
 ```bash
-cd client
-cp .env.example .env   # fill in real values
-npm install
-npm run dev             # http://localhost:5173
+git clone https://github.com/pkanotara/ProCommerce.git
+cd ProCommerce
 ```
 
-## Required Environment Variables
+---
 
-**server/.env**
+### Step 2: Configure & Run the Backend
 
-| Key | Description |
-|---|---|
-| `MONGO_URI` | MongoDB connection string |
-| `JWT_SECRET` | Secret for signing JWTs |
-| `JWT_EXPIRES_IN` | Token expiry (default: `7d`) |
-| `CLOUDINARY_CLOUD_NAME` | From Cloudinary dashboard |
-| `CLOUDINARY_API_KEY` | From Cloudinary dashboard |
-| `CLOUDINARY_API_SECRET` | From Cloudinary dashboard |
-| `RAZORPAY_KEY_ID` | Razorpay **test mode** key ID |
-| `RAZORPAY_KEY_SECRET` | Razorpay **test mode** key secret |
-| `CLIENT_URL` | Deployed frontend URL (for CORS) |
-| `PORT` | Server port (default: `5000`) |
+1. Navigate to the `backend` folder:
+   ```bash
+   cd backend
+   ```
 
-**client/.env**
+2. Install backend dependencies:
+   ```bash
+   npm install
+   ```
 
-| Key | Description |
-|---|---|
-| `VITE_API_BASE_URL` | Backend URL + `/api` (e.g. `http://localhost:5000/api`) |
-| `VITE_RAZORPAY_KEY_ID` | Same Razorpay test key (public, safe on frontend) |
+3. Create your `.env` file from `.env.example`:
+   ```bash
+   cp .env.example .env
+   ```
 
-## Roles & Permissions
+4. Populate `backend/.env` with your variables:
+   ```env
+   PORT=5000
+   NODE_ENV=development
+   MONGO_URI=mongodb://localhost:27017/procommerce
+   JWT_SECRET=your_super_secret_jwt_key_here
+   JWT_EXPIRES_IN=7d
+   CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+   CLOUDINARY_API_KEY=your_cloudinary_api_key
+   CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+   RAZORPAY_KEY_ID=your_razorpay_test_key_id
+   RAZORPAY_KEY_SECRET=your_razorpay_test_key_secret
+   CLIENT_URL=http://localhost:5173
+   ```
 
-| Role | Permissions |
-|---|---|
-| **admin** | Full control — manage all products, manage users & their roles, view/update all orders, view sales stats dashboard |
-| **salesperson** | Add/edit/delete only products they own (`sellerId` matches their user ID); view only orders containing their own products |
-| **user** | Browse/search/filter products; manage own wishlist and cart; view own order history only |
+5. Seed test accounts and initial data into MongoDB:
+   ```bash
+   npm run seed
+   ```
 
-RBAC is enforced at the Express middleware layer (`protect`, `roleGuard`, `checkProductOwnership`) —
-never only in the UI. Every protected endpoint checks `req.user.role` and returns `403 Forbidden` on violation.
+6. Start the backend development server:
+   ```bash
+   npm run dev
+   ```
+   The backend API will run at **`http://localhost:5000`**.
 
-## Test Credentials
+---
 
-Run `node src/utils/seed.js` from the `server` directory to create these accounts:
+### Step 3: Configure & Run the Frontend
 
-| Role | Email | Password |
+1. Open a new terminal tab/window and navigate to `frontend`:
+   ```bash
+   cd frontend
+   ```
+
+2. Install frontend dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Create your `.env` file from `.env.example`:
+   ```bash
+   cp .env.example .env
+   ```
+
+4. Populate `frontend/.env`:
+   ```env
+   VITE_API_BASE_URL=http://localhost:5000/api
+   VITE_RAZORPAY_KEY_ID=your_razorpay_test_key_id
+   ```
+
+5. Launch the Vite development server:
+   ```bash
+   npm run dev
+   ```
+   The frontend app will run at **`http://localhost:5173`**.
+
+---
+
+## 🔐 Demo / Seed Credentials
+
+When you run `npm run seed` in the `backend` directory, the following test accounts are populated:
+
+| Role | Email | Password | Allowed Privileges |
+|---|---|---|---|
+| **Admin** | `admin@BuyNow.com` | `Admin@123` | Full access, user management, global sales dashboard |
+| **Salesperson** | `sales@BuyNow.com` | `Sales@123` | Manage own products, view sales for owned items |
+| **User** | `user@BuyNow.com` | `User@123` | Shop products, cart, wishlist, place orders |
+
+> ℹ️ **Note**: Public user registration defaults to the `user` or `salesperson` role to prevent privilege escalation. `Admin` accounts must be granted by an existing Admin or created via seed scripts.
+
+---
+
+## ⚙️ Environment Variables Summary
+
+### Backend (`backend/.env`)
+
+| Variable | Description | Default / Example |
 |---|---|---|
-| Admin | admin@BuyNow.com | Admin@123 |
-| Salesperson | sales@BuyNow.com | Sales@123 |
-| User | user@BuyNow.com | User@123 |
+| `PORT` | Server listener port | `5000` |
+| `MONGO_URI` | MongoDB connection string | `mongodb://localhost:27017/procommerce` |
+| `JWT_SECRET` | Secret key used to sign access tokens | Secret string |
+| `JWT_EXPIRES_IN` | Token duration | `7d` |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary Account Name | String |
+| `CLOUDINARY_API_KEY` | Cloudinary API Key | Numeric String |
+| `CLOUDINARY_API_SECRET` | Cloudinary API Secret | Secret string |
+| `RAZORPAY_KEY_ID` | Razorpay Test Key ID | `rzp_test_...` |
+| `RAZORPAY_KEY_SECRET` | Razorpay Test Key Secret | Secret string |
+| `CLIENT_URL` | Frontend URL allowed by CORS | `http://localhost:5173` |
 
-> **Note:** Registration only allows self-assigning `user` or `salesperson` roles (privilege-escalation guard).
-> The seed script creates the admin account directly.
+### Frontend (`frontend/.env`)
 
-## Screenshots
+| Variable | Description | Default / Example |
+|---|---|---|
+| `VITE_API_BASE_URL` | Base endpoint URL for REST API | `http://localhost:5000/api` |
+| `VITE_RAZORPAY_KEY_ID` | Public Razorpay Test Key ID | `rzp_test_...` |
 
-<!-- Replace with actual screenshots -->
-![Product listing page](screenshots/products.png)
-![Admin dashboard](screenshots/admin-dashboard.png)
-![Cart & checkout](screenshots/cart-checkout.png)
+---
 
-## Live Links
+## 🛡️ Role-Based Access Control (RBAC) Matrix
 
-| Service | URL |
-|---|---|
-| Frontend (Vercel) | *TODO: add after deployment* |
-| Backend (Render) | *TODO: add after deployment* |
-| GitHub Repo | *TODO: add repo URL* |
+| Endpoint Group | Description | Allowed Roles |
+|---|---|---|
+| `/api/auth/register`, `/login` | Authentication & Signup | Public |
+| `/api/products` (GET) | View product catalog | Public |
+| `/api/products` (POST, PUT, DELETE) | Create, edit, delete products | `admin`, `salesperson` (owned only) |
+| `/api/cart/*` | Shopping cart operations | Authenticated Users |
+| `/api/wishlist/*` | Wishlist management | Authenticated Users |
+| `/api/payment/*` | Razorpay order creation & signature verification | Authenticated Users |
+| `/api/orders/*` | Order placement and user order history | Authenticated Users |
+| `/api/admin/*` | User management, role promotion, global system stats | `admin` only |
 
-## Deployment
+---
 
-### Backend → Render
+## 🚀 Deployment Guide
 
-1. New Web Service → connect repo → root directory `server`
-2. Build command: `npm install`
-3. Start command: `npm start`
-4. Add all `server/.env` keys as environment variables in Render's dashboard
-5. Set `CLIENT_URL` to your Vercel frontend URL once deployed
+### Deploying Backend (Render / Railway / Heroku)
 
-### Frontend → Vercel
+1. Connect your GitHub repository to **Render** (Web Service).
+2. Set Root Directory to `backend`.
+3. Set Build Command to `npm install`.
+4. Set Start Command to `npm start`.
+5. Configure environment variables in the host dashboard corresponding to `backend/.env`.
+6. Update `CLIENT_URL` to match your deployed frontend domain.
 
-1. Import repo → root directory `client`
-2. Framework preset: Vite
-3. Add `VITE_API_BASE_URL` (pointing at your Render backend + `/api`) and `VITE_RAZORPAY_KEY_ID`
-4. Deploy
+### Deploying Frontend (Vercel / Netlify)
 
-### CORS
+1. Connect your repository to **Vercel**.
+2. Set Root Directory to `frontend`.
+3. Select Framework Preset: **Vite**.
+4. Add environment variables `VITE_API_BASE_URL` (pointing to `<deployed-backend-url>/api`) and `VITE_RAZORPAY_KEY_ID`.
+5. Click **Deploy**.
 
-The backend only allows requests from `CLIENT_URL` and `http://localhost:5173`.
-Update `CLIENT_URL` in Render whenever the frontend URL changes.
+---
 
-## Git Workflow
+## 📜 License
 
-Commit after each milestone. Example commit history:
-
-```
-chore: project scaffold and folder structure
-feat: database schemas with indexes
-feat: JWT auth with bcrypt and RBAC middleware
-feat: product CRUD with Cloudinary upload
-feat: wishlist and cart APIs
-feat: Razorpay checkout with signature verification
-feat: order history and admin/sales dashboards
-feat: frontend with premium dark theme UI
-feat: seed script for test accounts
-docs: README with setup instructions
-```
-
-Create a feature branch (e.g. `feature/razorpay-checkout`) for at least one phase, then
-open and merge a Pull Request into `main`.
-
-## Security Notes
-
-- Passwords hashed with bcrypt (10 salt rounds), never returned in API responses (`toJSON` strips it).
-- Registration cannot self-assign `admin` (prevents privilege escalation).
-- Razorpay order amount is computed server-side from the actual cart — never trusted from the client.
-- Payment signature verified with HMAC-SHA256 before any order is recorded.
-- Product images uploaded directly from server memory buffer to Cloudinary; raw files never hit disk.
-- Product ownership checked server-side (`checkProductOwnership`) before update/delete — a salesperson
-  cannot edit another seller's product even by guessing the product ID.
-- All secrets loaded from environment variables — never hardcoded in source code.
+This project is open-source and available under the [MIT License](LICENSE).
