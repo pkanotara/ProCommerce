@@ -116,9 +116,13 @@ cd ProCommerce
    CLIENT_URL=http://localhost:5173
    ```
 
-5. Seed test accounts and initial data into MongoDB:
+5. Seed test accounts and product catalogue into MongoDB:
    ```bash
+   # Create test user accounts (admin / salesperson / user)
    npm run seed
+
+   # Populate 25 sample products across 7 categories
+   npm run seed:products
    ```
 
 6. Start the backend development server:
@@ -160,17 +164,99 @@ cd ProCommerce
 
 ---
 
-## 🔐 Demo / Seed Credentials
+## 🌱 Testing & Seed Data
 
-When you run `npm run seed` in the `backend` directory, the following test accounts are populated:
+### Seed Commands
 
-| Role | Email | Password | Allowed Privileges |
+Run both commands from the `backend/` directory after configuring your `.env`:
+
+```bash
+# 1. Create the 3 role-based test accounts
+npm run seed
+
+# 2. Populate the product catalogue (25 products across 7 categories)
+npm run seed:products
+```
+
+> ✅ Both scripts are idempotent — running them again skips any records that already exist.
+
+---
+
+### 🔐 Test Accounts
+
+| Role | Email | Password | Access |
 |---|---|---|---|
-| **Admin** | `admin@BuyNow.com` | `Admin@123` | Full access, user management, global sales dashboard |
-| **Salesperson** | `sales@BuyNow.com` | `Sales@123` | Manage own products, view sales for owned items |
-| **User** | `user@BuyNow.com` | `User@123` | Shop products, cart, wishlist, place orders |
+| **Admin** | `admin@BuyNow.com` | `Admin@123` | Full system access, user management, global analytics dashboard |
+| **Salesperson** | `sales@BuyNow.com` | `Sales@123` | Add/manage own products, upload images, view personal sales stats |
+| **User** | `user@BuyNow.com` | `User@123` | Browse catalogue, cart, wishlist, checkout, order history |
 
-> ℹ️ **Note**: Public user registration defaults to the `user` or `salesperson` role to prevent privilege escalation. `Admin` accounts must be granted by an existing Admin or created via seed scripts.
+> ℹ️ Public registration defaults to the `user` role to prevent privilege escalation. `Admin` accounts must be seeded or promoted by an existing Admin.
+
+---
+
+### 🛍️ Seeded Product Catalogue
+
+All 25 products are assigned to the `salesperson` account (`sales@BuyNow.com`) and are immediately visible in the storefront after seeding.
+
+#### 🔌 Electronics (5 products)
+
+| Product | Price (₹) | Stock |
+|---|---|---|
+| Sony WH-1000XM5 Wireless Headphones | ₹24,990 | 25 |
+| Ultra Slim Smartwatch Series 9 | ₹8,999 | 40 |
+| Ergonomic Aluminum Laptop Stand | ₹2,499 | 60 |
+| Keychron K2 RGB Wireless Mechanical Keyboard | ₹7,999 | 18 |
+| Noise-Canceling True Wireless Earbuds | ₹3,499 | 50 |
+
+#### 👗 Fashion (4 products)
+
+| Product | Price (₹) | Stock |
+|---|---|---|
+| Classic Vintage Denim Trucker Jacket | ₹3,999 | 30 |
+| Minimalist Urban White Sneakers | ₹4,999 | 35 |
+| Genuine Bifold Leather Wallet | ₹1,499 | 75 |
+| Heavyweight Fleece Pullover Hoodie | ₹2,799 | 45 |
+
+#### 🏠 Home (4 products)
+
+| Product | Price (₹) | Stock |
+|---|---|---|
+| Handcrafted Nordic Ceramic Flower Vase | ₹1,899 | 22 |
+| Dimmable LED Architect Desk Lamp | ₹2,999 | 30 |
+| Organic French Lavender Scented Candle | ₹999 | 80 |
+| Waffle Knit Cotton Throw Blanket | ₹2,199 | 28 |
+
+#### 💄 Beauty (3 products)
+
+| Product | Price (₹) | Stock |
+|---|---|---|
+| Hydrating Hyaluronic Acid Serum | ₹899 | 90 |
+| Gentle Foaming Botanical Face Wash | ₹649 | 100 |
+| Detoxifying Activated Charcoal Face Mask | ₹799 | 65 |
+
+#### 📚 Books (3 products)
+
+| Product | Price (₹) | Stock |
+|---|---|---|
+| Atomic Habits by James Clear | ₹599 | 120 |
+| The Psychology of Money by Morgan Housel | ₹499 | 110 |
+| Deep Work by Cal Newport | ₹549 | 85 |
+
+#### 🎮 Gaming (3 products)
+
+| Product | Price (₹) | Stock |
+|---|---|---|
+| Logitech G Pro X Superlight Gaming Mouse | ₹11,999 | 20 |
+| 7.1 Surround Sound Gaming Headset | ₹3,899 | 35 |
+| Dual Controller Fast Charging Dock | ₹1,599 | 50 |
+
+#### 🎒 Accessories (3 products)
+
+| Product | Price (₹) | Stock |
+|---|---|---|
+| Water-Resistant Commuter Backpack | ₹3,299 | 40 |
+| Insulated Stainless Steel Water Bottle 750ml | ₹1,199 | 90 |
+| Magnetic Leather Cardholder Pouch | ₹1,299 | 70 |
 
 ---
 
