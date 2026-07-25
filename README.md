@@ -217,22 +217,53 @@ When you run `npm run seed` in the `backend` directory, the following test accou
 
 ## 🚀 Deployment Guide
 
-### Deploying Backend (Render / Railway / Heroku)
+### Deploying Backend on Render
 
-1. Connect your GitHub repository to **Render** (Web Service).
-2. Set Root Directory to `backend`.
-3. Set Build Command to `npm install`.
-4. Set Start Command to `npm start`.
-5. Configure environment variables in the host dashboard corresponding to `backend/.env`.
-6. Update `CLIENT_URL` to match your deployed frontend domain.
+> ⚠️ **Root Cause of `ENOENT package.json` errors**: Render defaults to the repository root `/` as the working directory. Since this is a monorepo, you **must** set the Root Directory to `backend` so Render finds `backend/package.json`.
+
+#### Render Web Service Settings
+
+| Setting | Value |
+|---|---|
+| **Root Directory** | `backend` |
+| **Runtime** | `Node` |
+| **Build Command** | `npm install` |
+| **Start Command** | `npm start` |
+
+> ✅ `npm start` runs `node src/server.js` — no `nodemon`, no `npm run dev`. This is already configured in `backend/package.json`.
+
+#### Required Environment Variables (set in Render Dashboard → Environment)
+
+| Variable | Description | Example Value |
+|---|---|---|
+| `PORT` | Render injects this automatically — do **not** hardcode | _(auto-injected by Render)_ |
+| `NODE_ENV` | Set to `production` | `production` |
+| `MONGO_URI` | MongoDB Atlas connection string | `mongodb+srv://user:pass@cluster.mongodb.net/procommerce` |
+| `JWT_SECRET` | Secret for signing JWTs | Long random string |
+| `JWT_EXPIRES_IN` | Token expiry duration | `7d` |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary account cloud name | `your_cloud_name` |
+| `CLOUDINARY_API_KEY` | Cloudinary API Key | `123456789012345` |
+| `CLOUDINARY_API_SECRET` | Cloudinary API Secret | `secret_string` |
+| `RAZORPAY_KEY_ID` | Razorpay Test Key ID | `rzp_test_...` |
+| `RAZORPAY_KEY_SECRET` | Razorpay Test Key Secret | `secret_string` |
+| `CLIENT_URL` | Your deployed frontend URL (for CORS) | `https://your-app.vercel.app` |
+
+> ⚠️ **Important**: `PORT` is injected automatically by Render at runtime. The server already reads `process.env.PORT || 5000`, so this works correctly without any code changes.
 
 ### Deploying Frontend (Vercel / Netlify)
 
 1. Connect your repository to **Vercel**.
 2. Set Root Directory to `frontend`.
 3. Select Framework Preset: **Vite**.
-4. Add environment variables `VITE_API_BASE_URL` (pointing to `<deployed-backend-url>/api`) and `VITE_RAZORPAY_KEY_ID`.
-5. Click **Deploy**.
+4. Set Build Command to `npm run build` and Output Directory to `dist`.
+5. Add the following environment variables:
+
+| Variable | Value |
+|---|---|
+| `VITE_API_BASE_URL` | `https://<your-render-backend>.onrender.com/api` |
+| `VITE_RAZORPAY_KEY_ID` | `rzp_test_...` |
+
+6. Click **Deploy**.
 
 ---
 
