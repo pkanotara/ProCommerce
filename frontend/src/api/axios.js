@@ -1,7 +1,11 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api",
+  // VITE_API_BASE_URL must be set in the Vercel dashboard (or .env.local for local dev).
+  // There is NO localhost fallback — if the env var is missing the app will throw
+  // clearly rather than silently sending requests to a dead local server.
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  withCredentials: true,
 });
 
 // Attach the JWT to every outgoing request
