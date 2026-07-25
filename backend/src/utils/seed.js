@@ -4,7 +4,7 @@
  *
  * WARNING: This drops existing users with these emails and recreates them.
  */
-require("dotenv").config();
+require("dotenv").config({ path: require("path").resolve(__dirname, "../../.env") });
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const connectDB = require("../config/db");
